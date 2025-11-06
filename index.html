@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Java | OOP MCQs for practice</title>
+
+    <!-- Configure Tailwind to use class-based dark mode before loading CDN -->
+    <script>
+        tailwind = window.tailwind || {};
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            /* background handled by Tailwind dark/light classes */
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 bg-gray-100 dark:bg-slate-900 text-gray-900 dark:text-gray-100 transition-colors duration-200">
+
+    <div class="max-w-4xl mx-auto pb-28"> <!-- extra bottom padding so fixed bar doesn't overlap content -->
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-0 text-center">
+                My Study Questions
+            </h1>
+
+            <!-- Score display + Dark mode toggle -->
+            <div class="flex items-center space-x-4">
+                <div id="score-display" class="text-sm font-medium px-3 py-2 rounded bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-gray-100">
+                    Score: 0 / 0
+                </div>
+                <button id="dark-toggle" onclick="toggleDarkMode()" 
+                        class="px-3 py-2 rounded-md bg-gray-200 dark:bg-slate-700 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-slate-600 transition">
+                    Dark Mode
+                </button>
+            </div>
+        </div>
+
+        <p class="text-center text-gray-600 dark:text-gray-300 mb-8">
+            Select your answer, then click "Show Answer" for the explanation. When ready, click "Submit Final Answers" at the bottom to finalize and see your score.
+        </p>
+        
+        <!-- Question List Container JavaScript -->
+        <div id="question-list" class="space-y-6 pb-10">
+            
+        </div>
+
+    </div>
+
+    <!-- Fixed bottom submit bar -->
+    <div id="submit-bar" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-4xl px-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow p-3 flex items-center justify-between">
+            <div id="submission-message" class="text-sm text-gray-700 dark:text-gray-200">
+                You can review answers then submit final.
+            </div>
+            <div class="flex items-center space-x-2">
+                <button id="reset-btn" onclick="resetAnswers()" class="px-4 py-2 bg-gray-300 hover:bg-gray-350 dark:bg-slate-700 dark:hover:bg-slate-600 text-sm rounded text-gray-800 dark:text-gray-100">
+                    Reset
+                </button>
+                <button id="submit-final-btn" onclick="submitFinalAnswers()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-sm rounded text-white">
+                    Submit Final Answers
+                </button>
+            </div>
+        </div>
+    </div>
+<!-- Footer -->
+<footer class="bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-gray-700 mt-20 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-8">
+        <div class="text-center">
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Java OOP Practice Questions</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Prepared by: Farah Ahmed Magdy, a computer science student</p>
+            
+            <div class="flex justify-center items-center space-x-6 mb-4">
+                <a href="https://www.youtube.com/@FarahAhmed-xd9ve" target="_blank" 
+                   class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-200">
+                    YouTube
+                </a>
+                <div class="h-4 w-px bg-gray-300 dark:bg-gray-600"></div>
+                <a href="https://www.linkedin.com/in/farah-ahmed-b87188323/" target="_blank" 
+                   class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-200">
+                    LinkedIn
+                </a>
+                <div class="h-4 w-px bg-gray-300 dark:bg-gray-600"></div>
+                <a href="https://github.com/farah-ah" target="_blank" 
+                   class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-200">
+                    GitHub
+                </a>
+            </div>
+            
+            <p class="text-xs text-gray-500 dark:text-gray-500 mt-6">
+                Questions sourced from Sanfoundry, JavaGuides, JavaInUse, and previous examinations<br>
+                Created for educational purposes • © 2024
+            </p>
+        </div>
+    </div>
+</footer>
+    <script>
+        function loadGlobalVariables() {
+            
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+            const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+            
+            return { appId, firebaseConfig, initialAuthToken };
+        }
+
+        // utility to escape HTML for safe code display
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        // tracking answered state: -1 = unanswered, 0 = answered incorrect, 1 = answered correct
+        let answeredState = [];
+
+        // update the score display at top
+        function updateScoreDisplay() {
+            const total = questions.length;
+            const correct = answeredState.filter(x => x === 1).length;
+            const display = document.getElementById('score-display');
+            if (display) display.textContent = `Score: ${correct} / ${total}`;
+        }
+
+        // questions data/sector
+
+        // source
+
+        //sanfoundry till line
+        const questions = [
+            //Source:: Section practice questions/quiz
+            // section 3 : https://yousef3la2.github.io/OOP---Week-3/
+            //section 4: https://yousef3la2.github.io/OOP-Week-4-Exercise/
+            {
+    type: "Section Practice Problems",
+    question: "What is the primary focus of Object-Oriented Programming (OOP) compared to procedural programming?",
+    choices: [
+        "Creating objects that contain both data and functions together.",
+        "Optimizing code execution speed only.",
+        "Writing a sequence of instructions to be executed in order.",
+        "Dividing the program into small functions only."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "OOP focuses on encapsulating data and behavior together into objects, unlike procedural programming which focuses on functions and procedures."
+},
+{
+    type: "Section Practice Problems",
+    question: "If you have a blueprint of a house and the actual built house, which represents the Class and which represents the Object?",
+    choices: [
+        "Both represent an Object.",
+        "The house is the Class and the blueprint is the Object.",
+        "Both represent a Class.",
+        "The blueprint is the Class and the house is the Object."
+    ],
+    correctAnswerIndex: 3,
+    explanation: "A class is like a blueprint defining structure, while an object is an actual instance built from that blueprint."
+},
+{
+    type: "Section Practice Problems",
+    question: "You have a Class named Student. You created two objects: student1 and student2. If you change the value of the name attribute in student1, what happens to the value of name in student2?",
+    choices: [
+        "The value of name in student2 will not change.",
+        "A runtime error will occur in the program.",
+        "The value of name in student2 will change to match the new value.",
+        "The student2 object will be deleted."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Each object has its own copy of instance variables, so changing one does not affect the other."
+},
+{
+    type: "Section Practice Problems",
+    question: "In a Class representing a car, which of the following attributes is most appropriate to declare as final?",
+    choices: [
+        "The current speed of the car.",
+        "Vehicle Identification Number (VIN).",
+        "The current fuel level.",
+        "The current color of the car."
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The VIN uniquely identifies a car and should not change after creation, making it a good candidate for final."
+},
+{
+    type: "Section Practice Problems",
+    question: "Considering the following code: Car myCar = new Car();, how can you assign the value 'Red' to the color attribute of the myCar object?",
+    choices: [
+        "myCar('Red');",
+        "Car.color = 'Red';",
+        "myCar.color = 'Red';",
+        "new Car.color = 'Red';"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "The dot operator is used to access instance variables of an object."
+},
+{
+    type: "Section Practice Problems",
+    question: "Which of the following statements correctly describes the main difference between static and non-static methods?",
+    choices: [
+        "static methods belong to the Class as a whole, while non-static methods belong to a specific object.",
+        "static methods are always faster to execute.",
+        "non-static methods cannot access object attributes.",
+        "static methods can only be called inside the main method."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Static methods are associated with the class, while non-static methods belong to instances of the class."
+},
+{
+    type: "Section Practice Problems",
+    question: "If you have a Class named Calculator containing a static method named add(int a, int b), how do you call it correctly?",
+    choices: [
+        "Calculator myCalc = new Calculator(); myCalc.add(5, 3);",
+        "new Calculator().add(5, 3);",
+        "Calculator.add(5, 3);",
+        "add(5, 3);"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Static methods are called using the class name directly."
+},
+{
+    type: "Section Practice Problems",
+    question: "What are the two main requirements that a Constructor must follow in Java?",
+    choices: [
+        "It must have the same name as the Class and must not have a return type.",
+        "Its name must be constructor and it must return void.",
+        "It must start with the keyword new and must be public.",
+        "It must be static and must not accept any parameters."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Constructors have the same name as the class and cannot specify a return type."
+},
+{
+    type: "Section Practice Problems",
+    question: "When is the Constructor of a specific Class invoked?",
+    choices: [
+        "When a new object is created using the new keyword.",
+        "When a variable of that Class type is declared.",
+        "At the end of the program to destroy the object.",
+        "Every time a method inside the object is called."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Constructors are invoked automatically when an object is created using the new keyword."
+},
+{
+    type: "Section Practice Problems",
+    question: "You have a Class named Laptop with a constructor that accepts a String brand. Which line of code correctly creates a Laptop object while specifying the brand?",
+    choices: [
+        "Laptop myLaptop = new Laptop('Dell');",
+        "new Laptop('Dell');",
+        "Laptop myLaptop; myLaptop.brand = 'Dell';",
+        "Laptop myLaptop = new Laptop();"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "The correct syntax creates an object and passes a string to the parameterized constructor."
+},
+{
+    type: "Section Practice Problems",
+    question: "In a Java class named Car with no constructors explicitly defined, what is the initial value of the int variable year when creating an object like Car car1 = new Car();?",
+    choices: [
+        "'Unknown'",
+        "A Runtime Error.",
+        "0",
+        "null"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Primitive int variables are automatically initialized to 0 in Java."
+},
+{
+    type: "Section Practice Problems",
+    question: "If a No-Arg Constructor is defined in the Car class to set model = 'Unknown', what happens when you execute Car car1 = new Car();?",
+    choices: [
+        "The object is created, and the value of model will be null.",
+        "You can use Car car1 = new Car(); and model is set to 'Unknown'.",
+        "A Compile-time Error will occur because no parameters were passed.",
+        "A value must be passed for the model, or a Runtime Error will occur."
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The No-Arg constructor initializes the model attribute to 'Unknown' when called."
+},
+{
+    type: "Section Practice Problems",
+    question: "To customize the properties of a Car object (model and year) upon creation, a Parameterized Constructor is used. Which signature correctly creates two objects (car1, car2) with different data?",
+    choices: [
+        "Car car1 = new Car();",
+        "Car car1 = new Car('Toyota', 2022); Car car2 = new Car('Honda', 2020);",
+        "Car car1('Toyota', 2022);",
+        "new Car('Toyota', 2022);"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Parameterized constructors allow passing different arguments for each object."
+},
+{
+    type: "Section Practice Problems",
+    question: "Given a class Calculator with two constructors: Calculator() and Calculator(String type). Which constructor is invoked by the line: Calculator calc = new Calculator('Scientific');?",
+    choices: [
+        "The Calculator(String type) constructor.",
+        "The Default Constructor automatically created by Java.",
+        "The Calculator() (No-Arg) constructor.",
+        "A Compile-time Error occurs because there are multiple constructors with the same name."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Java selects the constructor whose parameter list matches the arguments passed."
+},
+{
+    type: "Section Practice Problems",
+    question: "In the Circle class containing the static variable static int numberOfObjects, if you create three consecutive objects, what is the final value of this static variable?",
+    choices: [
+        "It should have a different value for each object (1, 2, 3).",
+        "3",
+        "It remains 0 because the constructor is not static.",
+        "1"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Static variables are shared among all objects, so it holds the total count of objects created."
+},
+{
+    type: "Section Practice Problems",
+    question: "If we create c1 with radius 5.0 and then c2 with radius 10.0 in the Circle example, what is the value of c1.radius?",
+    choices: [
+        "10.0",
+        "5.0",
+        "The combined value of both objects: 15.0",
+        "The combined value of both objects: 15.0"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Each object has its own instance variables; changing one does not affect the other."
+},
+{
+    type: "Section Practice Problems",
+    question: "What members can an Instance Method like getArea() in the Circle class access?",
+    choices: [
+        "Both instance members and static members.",
+        "Nothing at all.",
+        "Only static members like numberOfObjects.",
+        "Only instance fields and other instance methods."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Instance methods can access both instance and static members of the class."
+},
+{
+    type: "Section Practice Problems",
+    question: "Why can a Static Method like getNumberOfObjects() not directly access an Instance Variable like radius?",
+    choices: [
+        "Because the static method belongs to the class and might be called before any object has been created.",
+        "A Compile-time Error only occurs if you try to modify the variable's value.",
+        "Because static variables require special access permission.",
+        "It can access it, but only by using the keyword new."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Static methods are independent of instances and cannot access non-static members directly."
+},
+{
+    type: "Section Practice Problems",
+    question: "You already have the constructor Car(String m, int y). Which new constructor signature will cause a Compile-time Error due to Overloading conflict?",
+    choices: [
+        "Car(int y, String m)",
+        "Car(String m)",
+        "Car()",
+        "Car(String model, int year)"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "Overloading conflict occurs when two constructors have the same parameter types in the same order."
+},
+{
+    type: "Section Practice Problems",
+    question: "When does Java stop automatically providing the Default Constructor (No-Arg)?",
+    choices: [
+        "Never; the Default Constructor is always available.",
+        "When the class only contains static variables.",
+        "When any other constructor (parameterized or not) is explicitly defined within the class.",
+        "When the class contains only instance methods."
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Once you define any constructor, Java does not automatically provide the default one."
+},
+{
+    type: "Section Practice Problems",
+    question: "Analyze the code: class A { int i = 1; static int s = 2; static void m() { i = 5; } } Which line causes a Compile-time Error in the class A?",
+    choices: [
+        "Accessing s (the static variable) in the constructor.",
+        "Setting i (the instance variable) to 5 inside the m() static method.",
+        "Declaring i (the instance variable) with an initial value of 1.",
+        "Declaring the method m() as static."
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Static methods cannot directly access instance variables because they belong to the class, not to any specific object."
+},
+{
+    type: "Section Practice Problems",
+    question: "Given the class: class B { B(String s) {} } What happens when you try to execute: B b1 = new B();",
+    choices: [
+        "A Runtime Error occurs due to constructor mismatch.",
+        "The code compiles and runs successfully, calling the implicit Default Constructor.",
+        "A Compile-time Error occurs because the No-Arg constructor is missing.",
+        "The code runs, calling the B(String s) constructor with a default null value."
+    ],
+    correctAnswerIndex: 2,
+    explanation: "If you define any constructor explicitly, Java does not provide a default no-arg one automatically."
+},
+{
+    type: "Section Practice Problems",
+    question: "What is the output of the following code snippet? class Counter { static int count = 0; Counter() { count++; } } public class Main { public static void main(String[] args) { Counter c1 = new Counter(); Counter c2 = new Counter(); System.out.println(Counter.count); } }",
+    choices: [
+        "2",
+        "1",
+        "c1.count is 1 and c2.count is 2",
+        "0"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Each time an object is created, the static count variable increases, so final output is 2."
+},
+{
+    type: "Section Practice Problems",
+    question: "Given the class definitions below, which constructor is called by: Product p = new Product('Laptop', 1200);? class Product { Product(int price, String name) { /* C1: (int, String) */ } Product(String name, int price) { /* C2: (String, int) */ } }",
+    choices: [
+        "The Product(String name, int price) constructor.",
+        "The Product(int price, String name) constructor.",
+        "A Compile-time Error occurs (Ambiguous call).",
+        "The implicit Default Constructor."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Java selects the constructor whose parameter order and types match the arguments passed."
+},
+{
+    type: "Section Practice Problems",
+    question: "When must a non-static final instance variable be initialized?",
+    choices: [
+        "When its class is loaded (like static fields).",
+        "When the object is declared (before the new keyword is used).",
+        "After the object is created and before the first method call.",
+        "Before the constructor finishes execution."
+    ],
+    correctAnswerIndex: 3,
+    explanation: "Non-static final variables must be assigned a value before the constructor completes execution."
+},
+
+//Source:: Dr.Shady's prev. exam questions 2033-2024
+// Source: True/False Questions - Final, Protected, Static, Polymorphism
+{
+    type: "True/False(Final)",
+    question: "Final class cannot be extended, and final method cannot be overridden.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 0,
+    explanation: "A final class cannot be subclassed, and a final method cannot be overridden by subclasses. This is a fundamental rule in Java."
+},
+{
+    type: "True/False(Final)",
+    question: "You can use the protected modifier to prevent the data and methods from being accessed by subclasses.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. The protected modifier allows access by subclasses and classes in the same package. To prevent subclass access, use private."
+},
+{
+    type: "True/False(Final)",
+    question: "An instance variable is a variable shared by all instances of the same class.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. Instance variables are unique to each object. Static variables are shared by all instances of a class."
+},
+{
+    type: "True/False(Final)",
+    question: "You can override a static method defined in a superclass.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. Static methods cannot be overridden; they can only be hidden. Method overriding applies to instance methods only."
+},
+{
+    type: "True/False(Final)",
+    question: "Given the string 'Object Oriented Programming', the expression 'Object Oriented Programming'.matches('Programming.*') is true.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. The matches() method requires the entire string to match the pattern. 'Programming.*' only matches strings that start with 'Programming', not strings that contain it."
+},
+{
+    type: "True/False(Final)",
+    question: "A class can extend multiple classes and implement only one interface.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. In Java, a class can extend only one class (single inheritance) but can implement multiple interfaces."
+},
+{
+    type: "True/False(Final)",
+    question: "Overloading means to provide a new implementation for a method in the subclass.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. That describes overriding. Overloading means having multiple methods with the same name but different parameters in the same class."
+},
+{
+    type: "True/False(Final)",
+    question: "Polymorphism means that a variable of a supertype can refer to a subtype object.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 0,
+    explanation: "True. Polymorphism allows a reference variable of a superclass type to refer to an object of any subclass type."
+},
+{
+    type: "True/False(Final)",
+    question: "The keyword 'this' refers to the superclass and can be used to invoke the superclass's methods and constructors.",
+    choices: ["True", "False"],
+    correctAnswerIndex: 1,
+    explanation: "False. The 'this' keyword refers to the current object (current class instance). The 'super' keyword is used to refer to the superclass."
+},
+
+
+
+        //Source:: Sanfoundry classList
+        //Link : https://www.sanfoundry.com/java-questions-answers-freshers-experienced/#java-data-types-variables-arrays
+            {
+                type: "choose",
+                question: "Which data type is used to store a single character in Java?",
+                choices: ["char", "string", "letter", "ch"],
+                correctAnswerIndex: 0,
+                explanation: "In Java, the char data type is used to store a single character."
+            },
+            {
+                type: "choose",
+                question: "What is the default of an int variable in Java if it is not initialized?",
+                choices: ["0", "1", "-1", "Null"],
+                correctAnswerIndex: 0,
+                explanation: ""
+            },
+            {
+                type: "choose",
+                question: "Which of the following is not a valid identifier for a Java variable?",
+                choices: ["my_var", "_myVar", "3rdVar", "$var"],
+                correctAnswerIndex: 2,
+                explanation: "Identifiers cannot start with a digit."
+            },
+            {
+                type: "choose",
+                question: "Which of the following is a valid way to declare a constant in Java?",
+                choices: [" final int PI", "const float PI", "static double PI", "final double PI"],
+                correctAnswerIndex: 3,
+                explanation: "Use the final keyword."
+            },
+            {
+                type: "Code",
+                question: "What is the prototype of the default constructor of this Java class?",
+                code:
+`public class prototype { }
+`,
+                choices: [
+                    "public class prototype { }",
+                    "prototype(void)",
+                    "public prototype(void)",
+                    "public prototype( )"
+                ],
+                correctAnswerIndex: 3,
+                explanation: "The default constructor signature is public prototype( )"
+            },
+            // example code question like you showed earlier
+            {
+                type: "Code",
+                question: "What is the output of the following Java code?",
+                code:
+`public class Test{
+    public static void main(String args[]){
+        System.out.println( Math.floor( Math.random() ) );
+    }
+}`,
+                choices: [
+                    "1.0",
+                    "10.0",
+                    "0.0",
+                    "0.5"
+                ],
+                correctAnswerIndex: 2,
+                explanation: "Math.random() returns [0.0,1.0). Math.floor of any value < 1 is 0.0."
+            },
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class char_increment 
+{
+    public static void main(String args[]) 
+    {
+        char c1 = 'D';
+        char c2 = 84;
+        c2++;
+        c1++;
+        System.out.println(c1 + " "  + c2);
+    } 
+}`,
+    choices: ["E U", "U E", "V E", "U F"],
+    correctAnswerIndex: 0,
+    explanation: "‘D’ increments to ‘E’ and 84 (which is 'T') increments to ‘U’, so output is E U."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class A 
+{
+    final public int calculate(int a, int b) { return 1; } 
+} 
+class B extends A 
+{ 
+    public int calculate(int a, int b) { return 2; } 
+} 
+public class output 
+{
+    public static void main(String args[]) 
+    { 
+        B object = new B(); 
+        System.out.print("b is " + b.calculate(0, 1));  
+    } 
+}`,
+    choices: ["b is : 2", "b is : 1", "Compilation Error", "An exception is thrown at runtime"],
+    correctAnswerIndex: 2,
+    explanation: "A final method cannot be overridden; trying to do so causes a compilation error."
+},
+
+{
+    type: "MCQ",
+    question: "Which of these is an incorrect array declaration?",
+    choices: ["int arr[] = new int[5]", "int [] arr = new int[5]", "int arr[] = new int[5]", "int arr[] = int [5] new"],
+    correctAnswerIndex: 3,
+    explanation: "Option d has incorrect syntax — ‘new’ must precede the type."
+},
+
+{
+    type: "MCQ",
+    question: "Which of these is an incorrect Statement?",
+    choices: [
+        "It is necessary to use new operator to initialize an array",
+        "Array can be initialized using comma separated expressions surrounded by curly braces",
+        "Array can be initialized when they are declared",
+        "None of the mentioned"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Arrays can be initialized directly with curly braces without using ‘new’."
+},
+
+{
+    type: "MCQ",
+    question: "Which of these is necessary to specify at time of array initialization?",
+    choices: ["Row", "Column", "Both Row and Column", "None of the mentioned"],
+    correctAnswerIndex: 0,
+    explanation: "Row size must be given when initializing a multidimensional array."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class array_output 
+{
+    public static void main(String args[]) 
+    {
+        int array_variable [] = new int[10];
+        for (int i = 0; i < 10; ++i) 
+        {
+            array_variable[i] = i;
+            System.out.print(array_variable[i] + " ");
+            i++;
+        }
+    } 
+}`,
+    choices: ["0 2 4 6 8", "1 3 5 7 9", "0 1 2 3 4 5 6 7 8 9", "1 2 3 4 5 6 7 8 9 10"],
+    correctAnswerIndex: 0,
+    explanation: "The loop increments i twice per iteration, printing even indices."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class multidimention_array 
+{
+    public static void main(String args[])
+    {
+        int arr[][] = new int[3][];
+        arr[0] = new int[1];
+        arr[1] = new int[2];
+        arr[2] = new int[3];               
+        int sum = 0;
+        for (int i = 0; i < 3; ++i) 
+            for (int j = 0; j < i + 1; ++j)
+                arr[i][j] = j + 1;
+        for (int i = 0; i < 3; ++i) 
+            for (int j = 0; j < i + 1; ++j)
+                sum += arr[i][j];
+        System.out.print(sum); 	
+    } 
+}`,
+    choices: ["11", "10", "13", "14"],
+    correctAnswerIndex: 1,
+    explanation: "Elements are 1, (1+2), (1+2+3) → sum = 10."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class evaluate 
+{
+    public static void main(String args[]) 
+    {
+        int arr[] = new int[] {0 , 1, 2, 3, 4, 5, 6, 7, 8, 9};
+        int n = 6;
+        n = arr[arr[n] / 2];
+        System.out.println(arr[n] / 2);
+    } 
+}`,
+    choices: ["3", "0", "6", "1"],
+    correctAnswerIndex: 3,
+    explanation: "arr[6]=6 → arr[6/2]=arr[3]=3 → arr[3]/2=1."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class array_output 
+{
+    public static void main(String args[]) 
+    {
+        int array_variable[][] = {{ 1, 2, 3}, { 4 , 5, 6}, { 7, 8, 9}};
+        int sum = 0;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j <  3 ; ++j)
+                sum = sum + array_variable[i][j];
+        System.out.print(sum / 5);
+    } 
+}`,
+    choices: ["8", "9", "10", "11"],
+    correctAnswerIndex: 1,
+    explanation: "Sum = 45 → 45/5 = 9."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class array_output 
+{
+    public static void main(String args[]) 
+    {
+        int array_variable [] = new int[10];
+        for (int i = 0; i < 10; ++i) {
+            array_variable[i] = i/2;
+            array_variable[i]++;
+            System.out.print(array_variable[i] + " ");
+            i++;
+        }
+    } 
+}`,
+    choices: ["0 2 4 6 8", "1 2 3 4 5", "0 1 2 3 4 5 6 7 8 9", "1 2 3 4 5 6 7 8 9 10"],
+    correctAnswerIndex: 1,
+    explanation: "Every other element gets printed as (i/2)+1 → 1 2 3 4 5."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class variable_scope 
+{
+    public static void main(String args[]) 
+    {
+        int x;
+        x = 5;
+        {
+            int y = 6;
+            System.out.print(x + " " + y);
+        }
+        System.out.println(x + " " + y);
+    } 
+}`,
+    choices: ["5 6 5 6", "5 6 5", "Runtime error", "Compilation error"],
+    correctAnswerIndex: 3,
+    explanation: "‘y’ is out of scope outside the block, causing a compile error."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class Output 
+{
+    public static void main(String args[]) 
+    {    
+        int a = 1;
+        int b = 2;
+        int c;
+        int d;
+        c = ++b;
+        d = a++;
+        c++;
+        b++;
+        ++a;
+        System.out.println(a + " " + b + " " + c + " " + d);
+    } 
+}`,
+    choices: ["3 2 4 2", "3 2 3 2", "2 3 4 1", "3 4 4 1"],
+    correctAnswerIndex: 3,
+    explanation: "After all increments: a=3, b=4, c=4, d=1."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class Relational_operator 
+{
+    public static void main(String args[])
+    {
+        int var1 = 5; 
+        int var2 = 6;
+        System.out.print(var1 > var2);
+    } 
+}`,
+    choices: ["1", "0", "true", "false"],
+    correctAnswerIndex: 3,
+    explanation: "5 > 6 is false, so it prints ‘false’."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class bool_operator 
+{
+    public static void main(String args[]) 
+    {    
+        boolean a = true;
+        boolean b = !true;
+        boolean c = a | b;
+        boolean d = a & b;
+        boolean e = d ? b : c;
+        System.out.println(d + " " + e);
+    } 
+}`,
+    choices: ["false false", "true true", "true false", "false true"],
+    correctAnswerIndex: 3,
+    explanation: "a=true, b=false → d=false, c=true → e=c → prints false true."
+},
+
+{
+    type: "MCQ",
+    question: "Which of the following loops will execute the body even when condition is false initially?",
+    choices: ["do-while", "while", "for", "none of the mentioned"],
+    correctAnswerIndex: 0,
+    explanation: "The do-while loop executes the body at least once."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class comma_operator 
+{
+    public static void main(String args[]) 
+    {    
+        int sum = 0;
+        for (int i = 0, j = 0; i < 5 & j < 5; ++i, j = i + 1)
+            sum += i;
+        System.out.println(sum);
+    } 
+}`,
+    choices: ["5", "10", "14", "compilation error"],
+    correctAnswerIndex: 1,
+    explanation: "The loop runs for i=0→4, sum = 0+1+2+3+4 = 10"
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class Output 
+{
+    public static void main(String args[]) 
+    {    
+        final int a=10,b=20;
+        while(a<b)
+        {
+            System.out.println("Hello");
+        }
+        System.out.println("World");
+    } 
+}`,
+    choices: ["Hello", "run time error", "Hello world", "compile time error"],
+    correctAnswerIndex: 3,
+    explanation: "Condition a<b is constant true with final variables, leading to compile-time error for unreachable code."
+},{
+    type: "MCQ",
+    question: "When Overloading does not occur?",
+    choices: [
+        "More than one method with same name but different method signature and different number or type of parameters",
+        "More than one method with same name, same signature but different number of signature",
+        "More than one method with same name, same signature, same number of parameters but different type",
+        "More than one method with same name, same number of parameters and type but different signature"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "Overloading needs a change in parameter list — same name and same parameters means no overloading."
+},
+
+{
+    type: "MCQ",
+    question: "Which of the following is a valid declaration of an object of class Box?",
+    choices: ["Box obj = new Box();", "Box obj = new Box;", "obj = new Box();", "new Box obj;"],
+    correctAnswerIndex: 0,
+    explanation: "Objects are created using the 'new' keyword followed by parentheses — Box obj = new Box();"
+},
+
+{
+    type: "MCQ",
+    question: "Which of these statement is incorrect?",
+    choices: [
+        "Every class must contain a main() method",
+        "Applets do not require a main() method at all",
+        "There can be only one main() method in a program",
+        "main() method must be made public"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Not every class needs a main() — only the one that starts execution does."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class box 
+{
+    int width;
+    int height;
+    int length;
+} 
+class mainclass 
+{
+    public static void main(String args[]) 
+    {        
+        box obj1 = new box();
+        box obj2 = new box();
+        obj1.height = 1;
+        obj1.length = 2;
+        obj1.width = 1;
+        obj2 = obj1;
+        System.out.println(obj2.height);
+    } 
+}`,
+    choices: ["1", "2", "Runtime error", "Garbage value"],
+    correctAnswerIndex: 0,
+    explanation: "obj2 references the same object as obj1, so it prints height = 1."
+},
+
+{
+    type: "MCQ",
+    question: "What is the return type of a method that does not return any value?",
+    choices: ["int", "float", "void", "double"],
+    correctAnswerIndex: 2,
+    explanation: "‘void’ means the method returns no value."
+},
+
+{
+    type: "MCQ",
+    question: "Which of the following is a method having same name as that of its class?",
+    choices: ["finalize", "delete", "class", "constructor"],
+    correctAnswerIndex: 3,
+    explanation: "A constructor always has the same name as its class."
+},
+
+{
+    type: "MCQ",
+    question: "Which method can be defined only once in a program?",
+    choices: ["main method", "finalize method", "static method", "private method"],
+    correctAnswerIndex: 0,
+    explanation: "Only one main() method serves as the entry point of a program."
+},
+
+{
+    type: "MCQ",
+    question: "Which of this statement is incorrect?",
+    choices: [
+        "All object of a class are allotted memory for the all the variables defined in the class",
+        "If a function is defined public it can be accessed by object of other class by inheritation",
+        "main() method must be made public",
+        "All object of a class are allotted memory for the methods defined in the class"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "Methods are shared among objects — memory is not separately allocated for them."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class box 
+{
+    int width;
+    int height;
+    int length;
+    int volume;
+    void volume(int height, int length, int width) 
+    {
+         volume = width*height*length;
+    } 
+}    
+class Prameterized_method
+{
+    public static void main(String args[])
+    {
+        box obj = new box();
+        obj.height = 1;
+        obj.length = 5;
+        obj.width = 5;
+        obj.volume(3,2,1);
+        System.out.println(obj.volume);        
+    } 
+}`,
+    choices: ["0", "1", "6", "25"],
+    correctAnswerIndex: 2,
+    explanation: "volume = 1×3×2 = 6."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class equality 
+{
+    int x;
+    int y;
+    boolean isequal()
+    {
+        return(x == y);  
+    } 
+}    
+class Output 
+{
+    public static void main(String args[])
+    {
+        equality obj = new equality();
+        obj.x = 5;
+        obj.y = 5;
+        System.out.println(obj.isequal());
+    } 
+}`,
+    choices: ["false", "true", "0", "1"],
+    correctAnswerIndex: 1,
+    explanation: "x and y are both 5, so x == y returns true."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class area 
+{
+    int width;
+    int length;
+    int volume;
+    area() 
+    {
+       width=5;
+       length=6;
+    }
+    void volume() 
+    {
+         volume = width*length*height;
+    } 
+}    
+class cons_method 
+{
+    public static void main(String args[])
+    {
+        area obj = new area();
+        obj.volume();
+        System.out.println(obj.volume);        
+    } 
+}`,
+    choices: ["0", "1", "30", "error"],
+    correctAnswerIndex: 3,
+    explanation: "‘height’ is undefined, causing a compile-time error."
+},
+
+{
+    type: "MCQ",
+    question: "What is the return type of Constructors?",
+    choices: ["int", "float", "void", "none of the mentioned"],
+    correctAnswerIndex: 3,
+    explanation: "Constructors do not have a return type — not even void."
+},
+
+{
+    type: "MCQ",
+    question: "Which keyword is used by the method to refer to the object that invoked it?",
+    choices: ["import", "catch", "abstract", "this"],
+    correctAnswerIndex: 3,
+    explanation: "‘this’ refers to the current object."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class box 
+{
+    int width;
+    int height;
+    int length;
+    int volume;
+    box() 
+    {
+        width = 5;
+        height = 5;
+        length = 6;
+    }
+    void calculate_volume() 
+    {
+         volume = width*height*length;
+    } 
+}    
+class constructor_output 
+{
+    public static void main(String args[])
+    {
+        box obj = new box();
+        obj.calculate_volume();
+        System.out.println(obj.volume);
+    }
+}`,
+    choices: ["100", "150", "200", "250"],
+    correctAnswerIndex: 1,
+    explanation: "volume = 5×5×6 = 150."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java code?",
+    code:
+`class area 
+{
+    int width;
+    int length;
+    int area;
+    void area(int width, int length) 
+    {
+        this.width = width;
+        this.length = length;
+    }
+}    
+class Output 
+{
+    public static void main(String args[])
+    {
+        area obj = new area();
+        obj.area(5 , 6);
+        System.out.println(obj.length + " " + obj.width);        
+    } 
+}`,
+    choices: ["0 0", "5 6", "6 5", "5 5"],
+    correctAnswerIndex: 2,
+    explanation: "length = 6 and width = 5, so prints '6 5'."
+},
+
+{
+    type: "MCQ",
+    question: "What is false about constructor?",
+    choices: [
+        "Constructors cannot be synchronized in Java",
+        "Java does not provide default copy constructor",
+        "Constructor can have a return type",
+        "“this” and “super” can be used in a constructor"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Constructors cannot have any return type."
+},
+
+{
+    type: "MCQ",
+    question: "What is true about constructor?",
+    choices: [
+        "It can contain return type",
+        "It can take any number of parameters",
+        "It can have any non access modifiers",
+        "Constructor cannot throw an exception"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Constructors can have any number of parameters."
+},
+
+{
+    type: "MCQ",
+    question: "What is not the use of “this” keyword in Java?",
+    choices: [
+        "Passing itself to another method",
+        "Calling another constructor in constructor chaining",
+        "Referring to the instance variable when local variable has the same name",
+        "Passing itself to method of the same class"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "‘this’ cannot be passed to a method of the same class directly."
+},
+
+{
+    type: "MCQ",
+    question: "What would be the behaviour if one parameterized constructor is explicitly defined, but no default constructor is provided?",
+    choices: [
+        "Compilation error",
+        "Compilation succeeds",
+        "Runtime error",
+        "Compilation succeeds but at the time of creating object using default constructor, it throws compilation error"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "If no default constructor exists, calling it will cause a compile-time error."
+},
+
+{
+    type: "MCQ",
+    question: "What would be behaviour if the constructor has a return type?",
+    choices: ["Compilation error", "Runtime error", "Compilation and runs successfully", "Only String return type is allowed"],
+    correctAnswerIndex: 0,
+    explanation: "Constructors cannot have a return type; it causes compile error."
+},
+
+{
+    type: "MCQ",
+    question: "Which of these is the method which is executed first before execution of any other thing takes place in a program?",
+    choices: ["main method", "finalize method", "static method", "private method"],
+    correctAnswerIndex: 2,
+    explanation: "Static blocks or methods execute before main()."
+},
+
+{
+    type: "MCQ",
+    question: "What is the process of defining more than one method in a class differentiated by parameters?",
+    choices: ["Function overriding", "Function overloading", "Function doubling", "None of the mentioned"],
+    correctAnswerIndex: 1,
+    explanation: "Overloading occurs when methods share a name but differ in parameters."
+},
+
+{
+    type: "MCQ",
+    question: "Which of these statement is incorrect?",
+    choices: [
+        "Two or more methods with same name can be differentiated on the basis of their parameters data type",
+        "Two or more method having same name can be differentiated on basis of number of parameters",
+        "Any already defined method in java library can be defined again in the program with different data type of parameters",
+        "If a method is returning a value the calling statement must have a variable to store that value"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "A method's return value can be ignored; it's not mandatory to store it."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class box 
+{
+    int width;
+    int height;
+    int length;
+    int volume;
+    void volume(int height, int length, int width) 
+    {
+         volume = width * height * length;
+    } 
+}    
+class Prameterized_method{
+    public static void main(String args[]) 
+    {
+        box obj = new box();
+        obj.height = 1;
+        obj.length = 5;
+        obj.width = 5;
+        obj.volume(3, 2, 1);
+        System.out.println(obj.volume);        
+    } 
+}`,
+    choices: ["0", "1", "6", "25"],
+    correctAnswerIndex: 2,
+    explanation: "volume = 1×3×2 = 6."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class box 
+{
+    int width;
+    int height;
+    int length;
+    int volume;
+    void volume() 
+    {
+        volume = width * height * length;
+    } 
+    void volume(int x) 
+    {
+        volume = x;
+    }
+}    
+class Output 
+{ 
+    public static void main(String args[]) 
+    {
+        box obj = new box();
+        obj.height = 1;
+        obj.length = 5;
+        obj.width = 5;
+        obj.volume(5);
+        System.out.println(obj.volume);        
+    } 
+}`,
+    choices: ["0", "5", "25", "26"],
+    correctAnswerIndex: 1,
+    explanation: "The overloaded version volume(int x) sets volume = 5."
+},
+
+{
+    type: "Code",
+    question: "What will be the output of the following Java program?",
+    code:
+`class area 
+{
+    int width;
+    int length;
+    int height;
+    int volume;
+    area() 
+    {
+        width = 5;
+        length = 6;
+        height = 1;
+    }
+    void volume() 
+    {
+         volume = width * height * length;
+    } 
+}    
+class cons_method 
+{
+    public static void main(String args[]) 
+    {
+        area obj = new area();
+        obj.volume();
+        System.out.println(obj.volume);
+    } 
+}`,
+    choices: ["0", "1", "25", "30"],
+    correctAnswerIndex: 3,
+    explanation: "volume = 5×6×1 = 30."
+},
+
+//Source:: javainuse
+//Link:https://www.javainuse.com/quiz/joops
+// Section Practice Problems
+{
+    type: "Code",
+    question: "What is a class in Java OOPs?",
+    choices: [
+        "A blueprint for creating objects",
+        "An instance of a data type",
+        "A method that returns a value",
+        "A block of code that performs a specific task"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "A class in Java OOPs serves as a blueprint for creating objects. It defines the properties and behaviors that objects of that class will exhibit."
+},
+
+{
+    type: "Code",
+    question: "What is an object in Java OOPs?",
+    choices: [
+        "A blueprint for creating classes",
+        "A specific instance of a class",
+        "A variable that holds multiple values",
+        "A special type of method"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "An object in Java OOPs represents a specific instance of a class. It has state and behavior defined by the class."
+},
+
+{
+    type: "Code",
+    question: "What is a constructor in Java OOPs?",
+    choices: [
+        "A method that is automatically invoked",
+        "A method that returns a value",
+        "A method that is used to create objects",
+        "A method that is used to define data types"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "A constructor in Java OOPs is a special type of method that is used to create objects. It is automatically invoked when an object of the class is instantiated."
+},
+
+{
+    type: "Code",
+    question: "What is method overloading in Java OOPs?",
+    choices: [
+        "Having two methods with the same name but different return types",
+        "Having two methods with the same name and parameters but different return types",
+        "Having two methods with the same name and parameters but different implementation",
+        "Having two methods with the same name but different parameters"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "Method overloading in Java OOPs involves having two methods with the same name but different parameters. The methods can have different numbers or types of parameters."
+},
+
+{
+    type: "Code",
+    question: "What is method overriding in Java OOPs?",
+    choices: [
+        "Having two methods with the same name but different return types",
+        "Having two methods with the same name and parameters but different return types",
+        "Having two methods with the same name and parameters but different implementation",
+        "Having two methods with the same name but different parameters"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Method overriding in Java OOPs involves having two methods with the same name and parameters but different implementation. It is used to provide specific implementations in subclasses."
+},
+
+{
+    type: "Code",
+    question: "What is a static method in Java OOPs?",
+    choices: [
+        "A method that can be accessed without creating an object of the class",
+        "A method that is automatically invoked when an object is created",
+        "A method that is used to override other methods",
+        "A method that is used to create objects"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "A static method in Java OOPs can be accessed without creating an object of the class. It belongs to the class rather than any specific instance."
+},
+
+{
+    type: "Code",
+    question: "What is the default access modifier in Java for class members if no access modifier is specified?",
+    choices: [
+        "Default",
+        "Private",
+        "Public",
+        "Protected"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "The default access modifier in Java for class members, if no access modifier is specified, is package-private (default), meaning it is accessible only within the same package."
+},
+
+{
+    type: "Code",
+    question: "What is the output of the following Java code snippet?",
+    code:
+`public class MyClass {
+    private int number = 10;
+    
+    public void display() {
+        System.out.println(number);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        MyClass obj = new MyClass();
+        System.out.println(obj.number);
+    }
+}`,
+    choices: [
+        "10",
+        "Error: Access Denied",
+        "0",
+        "Compilation Error"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The code snippet will cause a compilation error because the private variable 'number' in MyClass is not accessible directly in the Main class."
+},
+
+{
+    type: "Code",
+    question: "Which access modifier makes a class member accessible only within the same package?",
+    choices: [
+        "Private",
+        "Default",
+        "Public",
+        "Protected"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The default access modifier in Java makes a class member accessible only within the same package."
+},
+
+{
+    type: "Code",
+    question: "What is the correct syntax for declaring a public method named 'display' in Java?",
+    choices: [
+        "public void display() { }",
+        "private void display() { }",
+        "protected void display() { }",
+        "void display() { }"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "The correct syntax for declaring a public method in Java is to use the 'public' access modifier followed by the return type and method name."
+},
+
+{
+    type: "Code",
+    question: "Can a private method in Java be accessed from outside the class it belongs to?",
+    choices: [
+        "Yes",
+        "No"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "A private method in Java cannot be accessed from outside the class it belongs to, as it is restricted to that class only."
+},
+
+{
+    type: "Code",
+    question: "Which access modifier allows a class member to be accessed from any other class regardless of the package they belong to?",
+    choices: [
+        "Private",
+        "Default",
+        "Public",
+        "Protected"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "The 'public' access modifier in Java allows a class member to be accessed from any other class, regardless of the package they belong to."
+},
+
+{
+    type: "Code",
+    question: "Which access modifier restricts access of a class member to only its subclasses and classes in the same package?",
+    choices: [
+        "Private",
+        "Default",
+        "Public",
+        "Protected"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The 'protected' access modifier restricts access of a class member to only its subclasses and classes in the same package."
+},
+//Source:javaguides
+//Link: https://www.javaguides.net/p/java-daily-quiz.html
+{
+    type: "Code",
+    question: "In Java, every method must be part of ...?",
+    choices: [
+        "an object",
+        "a class",
+        "a package",
+        "a project"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "In Java, every method must be defined inside a class. Java does not allow standalone methods outside of classes."
+},
+
+{
+    type: "Code",
+    question: "What are the variables defined in a method header called?",
+    choices: [
+        "arguments",
+        "parameters",
+        "values",
+        "both a and b"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The variables defined in a method header are called parameters, while the actual values passed when the method is called are arguments — so both terms apply."
+},
+
+{
+    type: "Code",
+    question: "If a method does not access instance variables, it can be declared as...?",
+    choices: [
+        "void",
+        "public",
+        "private",
+        "static"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "If a method does not use or modify instance variables, it should be declared as static, meaning it belongs to the class rather than any specific object."
+},
+// Java Code Questions
+{
+    type: "Code",
+    question: "When are method parameters evaluated?",
+    choices: [
+        "At compile time",
+        "At runtime",
+        "At load time",
+        "After method completion"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Method parameters are evaluated at runtime when the method is invoked."
+},
+
+{
+    type: "Code",
+    question: "What is method overloading in Java?",
+    choices: [
+        "Calling a method from another method.",
+        "Renaming a method at runtime.",
+        "Having multiple methods with the same name but different parameters in a class.",
+        "Overriding a superclass method in a subclass."
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Method overloading means having multiple methods with the same name but different parameter lists in the same class."
+},
+
+{
+    type: "Code",
+    question: "What is an Array in Java?",
+    choices: [
+        "A collection of elements with different types",
+        "A collection of elements with the same type",
+        "A resizable data structure",
+        "A container for storing key-value pairs"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "An array in Java is a collection of elements of the same data type stored in contiguous memory locations."
+},
+
+{
+    type: "Code",
+    question: "How do you declare an array in Java?",
+    choices: [
+        "int[] arr;",
+        "int arr[];",
+        "int arr;",
+        "Array<int> arr;"
+    ],
+    correctAnswerIndex: [0, 1],
+    explanation: "Both 'int[] arr;' and 'int arr[];' are valid ways to declare an array in Java."
+},
+
+{
+    type: "Code",
+    question: "Can the length of an array be changed after its creation in Java?",
+    choices: [
+        "Yes, by using the resize() method",
+        "Yes, by using the length property",
+        "No, the length of an array is fixed after creation",
+        "No, arrays in Java have a fixed length"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "The length of an array in Java is fixed after creation and cannot be changed."
+},
+
+{
+    type: "Code",
+    question: "How do you determine the number of elements in an array?\nint buses[] = new int[5];",
+    choices: [
+        "buses.length",
+        "buses.length()",
+        "buses.size",
+        "buses.size()"
+    ],
+    correctAnswerIndex: 0,
+    explanation: "The 'length' property of an array gives the number of elements it can hold."
+},
+
+{
+    type: "Code",
+    question: "Which of the following creates an empty two-dimensional array with dimensions 2×2?",
+    choices: [
+        "int[][] blue = new int[2, 2];",
+        "int[][] blue = new int[2], [2];",
+        "int[][] blue = new int[2][2];",
+        "int[][] blue = new int[2 x 2];"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "The correct syntax to create a 2x2 array is 'int[][] blue = new int[2][2];'."
+},
+
+{
+    type: "Code",
+    question: "Which is not a true statement about an array?",
+    choices: [
+        "An array expands automatically when it is full.",
+        "An array is allowed to contain duplicate values.",
+        "An array understands the concept of ordered elements.",
+        "An array uses a zero index to reference the first element."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "Arrays in Java have a fixed size and do not expand automatically."
+},
+
+{
+    type: "Code",
+    question: "What is a possible output of the following code?\nString[] strings = new String[2];\nSystem.out.println(strings);",
+    choices: [
+        "[null, null]",
+        "[,]",
+        "[Ljava.lang.String;@74a14482",
+        "None of the above"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Printing an array directly displays its type and hash code, such as [Ljava.lang.String;@74a14482."
+},
+
+{
+    type: "Code",
+    question: "What is an interface in Java?",
+    choices: [
+        "A class",
+        "A data type",
+        "A blueprint for a class",
+        "A data structure"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "An interface in Java defines a blueprint for classes to implement."
+},
+
+{
+    type: "Code",
+    question: "Which keyword is used to implement an interface?",
+    choices: [
+        "extends",
+        "new",
+        "interface",
+        "implements"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The 'implements' keyword is used by classes to implement interfaces."
+},
+
+{
+    type: "Code",
+    question: "Can an interface extend another interface in Java?",
+    choices: ["No", "Yes"],
+    correctAnswerIndex: 1,
+    explanation: "Interfaces in Java can extend other interfaces."
+},
+
+{
+    type: "Code",
+    question: "Can an interface have a constructor?",
+    choices: ["Yes", "No"],
+    correctAnswerIndex: 1,
+    explanation: "Interfaces cannot have constructors because they cannot be instantiated."
+},
+
+{
+    type: "Code",
+    question: "Which of the following access modifiers are implicitly applied to variables in an interface?",
+    choices: ["private", "protected", "public", "default"],
+    correctAnswerIndex: 2,
+    explanation: "All variables in an interface are implicitly public, static, and final."
+},
+
+{
+    type: "Code",
+    question: "Is it possible to create an instance of an interface?",
+    choices: ["Yes", "No"],
+    correctAnswerIndex: 1,
+    explanation: "Interfaces cannot be instantiated directly; only their implementing classes can."
+},
+
+{
+    type: "Code",
+    question: "How many interfaces can a Java class implement?",
+    choices: ["None", "Only one", "Two", "As many as needed"],
+    correctAnswerIndex: 3,
+    explanation: "A class can implement multiple interfaces in Java."
+},
+
+{
+    type: "Code",
+    question: "Can an interface method be declared as final?",
+    choices: ["Yes", "No"],
+    correctAnswerIndex: 1,
+    explanation: "Interface methods cannot be final because they are meant to be overridden."
+},
+
+{
+    type: "Code",
+    question: "In Java 9, which type of methods can be added to interfaces to share code between methods?",
+    choices: ["Static", "Private", "Final", "Protected"],
+    correctAnswerIndex: 1,
+    explanation: "Java 9 introduced private methods in interfaces for internal code sharing."
+},
+
+{
+    type: "Code",
+    question: "An interface with no methods is known as?",
+    choices: ["Abstract Interface", "Marker Interface", "Empty Interface", "Functional Interface"],
+    correctAnswerIndex: 1,
+    explanation: "A marker interface has no methods and is used to signal metadata to the JVM (e.g., Serializable)."
+},
+
+{
+    type: "Code",
+    question: "Which keyword is used to define a default method in an interface?",
+    choices: ["static", "default", "final", "abstract"],
+    correctAnswerIndex: 1,
+    explanation: "The 'default' keyword is used to define a default method in an interface."
+},
+
+{
+    type: "Code",
+    question: "What is an object in Java?",
+    choices: ["A reference to a class", "A runtime entity", "A method", "An attribute"],
+    correctAnswerIndex: 1,
+    explanation: "An object is a runtime entity that represents an instance of a class."
+},
+
+{
+    type: "Code",
+    question: "Which keyword is used to create a new instance of a class?",
+    choices: ["new", "this", "instance", "object"],
+    correctAnswerIndex: 0,
+    explanation: "The 'new' keyword creates a new instance (object) of a class."
+},
+
+{
+    type: "Code",
+    question: "What are the main components of a class?",
+    choices: ["Attributes and Packages", "Objects and References", "Methods and Attributes", "Constructors and Destructors"],
+    correctAnswerIndex: 2,
+    explanation: "A class mainly consists of attributes (fields) and methods (behavior)."
+},
+
+{
+    type: "Code",
+    question: "Which keyword is used to refer to the current instance of an object within a class?",
+    choices: ["object", "this", "self", "class"],
+    correctAnswerIndex: 1,
+    explanation: "The 'this' keyword refers to the current object of the class."
+},
+
+{
+    type: "Code",
+    question: "Can a class have multiple constructors?",
+    choices: ["Yes", "No"],
+    correctAnswerIndex: 0,
+    explanation: "A class can have multiple constructors with different parameter lists (constructor overloading)."
+},
+
+{
+    type: "Code",
+    question: "Which of these can an abstract class contain?",
+    choices: ["Only concrete methods", "Only abstract methods", "Both abstract and concrete methods", "None of the above"],
+    correctAnswerIndex: 2,
+    explanation: "An abstract class can contain both abstract (unimplemented) and concrete (implemented) methods."
+},
+
+{
+    type: "Code",
+    question: "Can an interface contain a constructor in Java?",
+    choices: ["Yes", "No"],
+    correctAnswerIndex: 1,
+    explanation: "Interfaces cannot have constructors because they cannot be instantiated."
+},
+
+{
+    type: "Code",
+    question: "What is the difference between a class and an object in Java?",
+    choices: [
+        "A class is a blueprint for creating objects, while an object is an instance of a class.",
+        "A class is a single entity, while an object is a collection of entities.",
+        "A class contains data and methods, while an object only contains data.",
+        "A class cannot be instantiated, while an object can be created and used."
+    ],
+    correctAnswerIndex: 0,
+    explanation: "A class defines the structure and behavior, while an object is a real instance created from it."
+},
+
+{
+    type: "Code",
+    question: "What is the purpose of the 'this' keyword in Java?",
+    choices: [
+        "To refer to the superclass",
+        "To create multiple instances of a class",
+        "To hide data and methods within a class",
+        "To refer to the current object"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The 'this' keyword refers to the current instance of the class."
+},
+
+{
+    type: "Code",
+    question: "What is the difference between static and instance variables in Java?",
+    choices: [
+        "Static variables are associated with the class itself, while instance variables are associated with an instance of a class.",
+        "Static variables are shared among all instances of a class, while instance variables have separate values for each instance.",
+        "Static variables can be accessed without creating an object, while instance variables require an object reference.",
+        "All of the above."
+    ],
+    correctAnswerIndex: 3,
+    explanation: "All statements are true — these are the key distinctions between static and instance variables."
+},
+
+{
+    type: "Code",
+    question: "What is the output of the following Java program?\n\npublic class Vehicle {\n    public void move() {\n        System.out.println(\"The vehicle moves\");\n    }\n}\n\npublic class Car extends Vehicle {\n    public void move() {\n        System.out.println(\"The car moves\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Vehicle vehicle = new Car();\n        vehicle.move();\n    }\n}",
+    choices: [
+        "\"The vehicle moves\"",
+        "\"The car moves\"",
+        "The code does not compile",
+        "None of the above"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The output is 'The car moves' due to method overriding and dynamic binding at runtime."
+},
+
+];
+ 
+// add Prev. exams questions (insert immediately after the main `questions` array definition)
+const prevExamQuestions = [
+    {
+        type: "Prev. exams(Final)",
+        question: ` 
+Write a program that reads from a file named "car.txt". This file contains several cars, one car per line. 
+Each line contains a car's details (Model, Price, Year). The purpose of reading the file is:
+a) Copying only the cars of Model = Toyota and Year = 2024 to another file called "ToyotaCar.txt".
+b) Calculating the average price of the Toyota 2024 cars.`,
+        choices: ["Design + implementation (open)"],
+        correctAnswerIndex: 0,
+        explanation: "Open \"car.txt\" for reading and \"ToyotaCar.txt\" for writing. Loop through each line, split the data, and if the model is Toyota and the year is 2024, write it to the new file while summing its price and counting it. Finally, calculate the average price by dividing the total price by the count of Toyota 2024 cars."
+    },
+    {
+        type: "Prev. exams(Final)",
+        question: `
+Write a program that ignores non-alphanumeric characters when checking whether a string is a palindrome.`,
+        choices: ["Design + implementation (open)"],
+        correctAnswerIndex: 0,
+        explanation: "Remove all characters that are not letters or numbers, convert the string to lowercase, then check if it’s the same forwards and backwards."
+    },
+    {
+        type: "Prev. exams(Final)",
+        question: ` 
+Consider the following class Book and answer the questions below.`,
+        code:
+`class Book {
+    private String title;
+    private float price;
+    public static int numberOfBooks = 0;
+
+    public Book(String title, float price) {
+        this.title = title;
+        this.setPrice(price);
+        numberOfBooks++;
+    }
+
+    public final void setPrice(float price) {
+        if (price < 1000 || price > 10000) {
+            throw new IllegalArgumentException("Price should be in range 1000 to 10000");
+        }
+    }
+}`,
+        choices: ["Read and analyze (open)"],
+        correctAnswerIndex: 0,
+        explanation: "Look carefully at how the constructor and the setPrice() method work — the constructor calls setPrice(price), but does that method actually store the price in the variable? Think about what might be missing for the price to be properly saved."
+    },
+    {
+        type: "Prev. exams(Final)",
+        question: `What is the output for each of the following code segments? (a)`,
+        code:
+`// Code Segment (a)
+public static void main(String[] args) {
+    try {
+        Book b3 = new Book("C#", 200);
+        Book b1 = new Book("Java", 7000);
+        System.out.println("A:");
+        Book b2 = new Book("C++", 200);
+    } catch (IndexOutOfBoundsException e) {
+        Book b3 = new Book("C#", 4000);
+        System.out.println("B ==> " + e);
+        System.out.println("A:");
+    } finally {
+        System.out.println("C: #books = " + Book.numberOfBooks);
+        System.out.println("D: end ...");
+    }
+}`,
+        choices: [ ],
+        correctAnswerIndex: 1,
+        explanation: "b3 creation throws IllegalArgumentException (price 200), not caught by IndexOutOfBoundsException, finally runs printing C and D. numberOfBooks remains 0 because constructor didn't complete."
+    },
+    {
+        type: "Prev. exams(Final)",
+        question: `And for this code segment? (b)`,
+        code:
+`// Code Segment (b)
+public static void main(String[] args) {
+    try {
+        Book b3 = new Book("C#", 200);
+        Book b1 = new Book("Java", 7000);
+        System.out.println("A:");
+        Book b2 = new Book("C++", 200);
+    } catch (IllegalArgumentException e) {
+        System.out.println("B: > " + e);
+    } finally {
+        System.out.println("C: #books = " + Book.numberOfBooks);
+        System.out.println("D: end ...");
+    }
+}`,
+        choices: [],
+        correctAnswerIndex: 0,
+        explanation: "b3 construction throws IllegalArgumentException which is caught here, so catch prints B, then finally prints C and D. numberOfBooks is 0 because b3 did not complete construction."
+    },
+    {
+    type: "Prev. exams(Final)",
+    question: "What is the output of the following code?",
+    code: `ArrayList<String> list = new ArrayList<>();
+list.add("New York");
+ArrayList<String> list1 = list;
+ArrayList<String> list2 = (ArrayList<String>)(list.clone());
+list.add("Atlanta");
+System.out.println(list == list1);
+System.out.println(list == list2);
+System.out.println("list is " + list);
+System.out.println("list1 is " + list1);
+System.out.println("list2.get(0) is " + list2.get(0));
+System.out.println("list2.size() is " + list2.size());`,
+    choices: [],
+    correctAnswerIndex: 0,
+    explanation: `
+true      
+false       
+list is [New York, Atlanta]
+list1 is [New York, Atlanta]
+list2.get(0) is New York
+list2.size() is 1
+`
+
+},
+    {
+    type: "Prev. exams(Final)",
+    question: "Trace this code and determine its output: ",
+    code:`Consider a class named GeometricShape,' includes instance variables: color and
+createdDate/ There are two derived classes: 'Circle,' extending the 'GeometricShape' glass with
+nuperties radius' and a 'getArea()' method; and 'Octagon,' extending the 'GeometricShape
+with attributes 'side' and a 'getArea()' method. Assuming all eight sides of the octagon are
+equal length, the area can be calculated using the formula:`,
+    choices: [`Hint<br/>
+<p><strong>Area of an Octagon:</strong><br/>
+Area = (2 + 4 / √2) × (side)<sup>2</sup></p>
+<p><strong>Area of a Circle:</strong><br/>
+Area = &pi; × (radius)<sup>2</sup></p>
+`],
+    correctAnswerIndex: null,
+    explanation: ""
+},
+{
+    type: "Prev. exams (Final)",
+    question: "What will be the output of the following code?",
+    code: `
+class Color {
+    int red, green, blue;
+
+    void Color() {
+        red = 10;
+        green = 10;
+        blue = 10;
+    }
+
+    void printColor() {
+        System.out.println("red: " + red + " green: " + green + " blue: " + blue);
+    }
+}
+
+public class Test {
+    public static void main(String[] args) {
+        Color color = new Color();
+        color.printColor();
+    }
+}`,
+    choices: [
+        "Compiler error: no constructor provided for the class.",
+        "Compiles without errors, and when run, it prints: red: 0 green: 0 blue: 0.",
+        "Compiles without errors, and when run, it prints: red: 10 green: 10 blue: 10.",
+        "Compiles without errors, and when run, crashes by throwing NullPointerException."
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The method 'void Color()' is not a constructor (constructors have no return type), so the compiler provides a default constructor that does not initialize the fields. Therefore, all values remain 0."
+},
+
+ {
+     type: "Prev. exams(Final)",
+    question: `trace this code.`,
+        code:
+`class First
+int i = 10;
+public First(int j)
+{ System.out.println(i);
+this.i =j * 10;1}
+class Second extends First
+public Second(int j)
+super(j);
+System.out.println(i);
+this.i =j *20; 31
+public class MainClass {
+public static void main(String[] args)
+Second n= new Second(20);
+System.out.println(n.i);}`,
+        choices: ["Read and analyze (open)"],
+        correctAnswerIndex: 0,
+        explanation: "setPrice enforces price range; constructor increments count only after setPrice succeeds."
+    },
+    {
+     type: "Prev. exams(Final)",
+    question: `trace this code.`,
+        code:
+`
+class GfG
+public static void main(String argsl])
+System.out.println("First");
+int num=45/3;
+System.out.printin(num);
+catch(Exception e)
+{System.out.println("Second");}
+finally
+{System.out.println("Third");}
+System.out.println("Fourth");`,
+        choices: ["Read and analyze (open)"],
+        correctAnswerIndex: 0,
+        explanation: "setPrice enforces price range; constructor increments count only after setPrice succeeds."
+    },
+    {
+     type: "Prev. exams(Final)",
+    question: `trace this code.`,
+        code:
+`public class Base
+private int multiplier(int data)
+{ return data*5; }
+class Derived extends Base
+private static int data;
+public Derived()
+{ data = 25; }
+public static void main(String[] args)
+Base temp = new Derived();
+System.out.println(temp.multiplier(data));`,
+        choices: ["Read and analyze (open)"],
+        correctAnswerIndex: 0,
+        explanation: "setPrice enforces price range; constructor increments count only after setPrice succeeds."
+    },
+//7 th mid 2024 model A 
+{
+    type: "7th exam 2024 mid",
+    question: "If a method has no access modifier specified, where can it be accessed?",
+    choices: [
+      "Only within the class",
+      "From subclasses",
+      "Anywhere within any package",
+      "Anywhere within the same package"
+    ],
+    correctAnswerIndex: 3
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Which of the following is true about the main method in Java?",
+    choices: [
+      "It can have any return type",
+      "It must be private",
+      "It must take no arguments",
+      "It must be static"
+    ],
+    correctAnswerIndex: 3
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "What is the output of the following code snippet?",
+    code: `
+int x = 5;
+int y = x++;
+System.out.println(y);
+`,
+    choices: ["4", "6", "5", "Compilation error"],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "What will the following code output?",
+    code: `
+int a = 3;
+int b = 2;
+System.out.println(a > b && b++ < 3);
+System.out.println(b);
+`,
+    choices: [
+      "true, 2",
+      "false, 2",
+      "true, 3",
+      "false, 3"
+    ],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Which of these statements about constructors is false?",
+    choices: [
+      "A constructor has no return type",
+      "Its name must be the same as the class in which it is defined",
+      "There must be exactly one constructor defined for a class",
+      "Constructors are almost always declared as public",
+      "They can appear anywhere in the class where it is legal to declare a method"
+    ],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Show the declaration for a method called myMethod that is visible within the class package only, can only access class (static) variables, returns an array of integers, and accepts two parameters x and y which are a String and double, in that order.",
+    choices: [
+      "public static int[] myMethod(String x, double y);",
+      "public static int myMethod(String x, double y);",
+      "static int[] myMethod(String x, double y);",
+      "static int myMethod(String x, double y);",
+      "protected static int[] myMethod(String x, double y);",
+      "protected static int myMethod(String x, double y);"
+    ],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Given a method in a protected class, what access modifier do you use to restrict access to that method to only the other members of the same class?",
+    choices: ["final", "private", "static", "protected", "volatile"],
+    correctAnswerIndex: 1
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Which of the following expressions is equivalent to the boolean expression !(A < 5 && B != C)?",
+    choices: [
+      "A > 5 || B != C",
+      "A >= 5 || B == C",
+      "A >= 5 && B == C",
+      "!(A < 5) || (B != C)",
+      "A < 5 && B == C"
+    ],
+    correctAnswerIndex: 1
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "Which of the following correctly describes method overloading?",
+    choices: [
+      "Overloading occurs when two methods have the same name but different return types.",
+      "Overloading occurs when two methods have the same name and same parameter types.",
+      "Overloading occurs when two methods have the same name but different parameter types or number of parameters.",
+      "Overloading occurs when the method signature is the same, but the methods are in different classes."
+    ],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7th exam 2024 mid",
+    question: "When is a local variable initialized in Java?",
+    choices: [
+      "Local variables are automatically initialized when declared.",
+      "Local variables are initialized to a default value when the method is called.",
+      "Local variables must be explicitly initialized before use.",
+      "Local variables are initialized when the object is created."
+    ],
+    correctAnswerIndex: 2
+  },
+  {
+    type: "7TH EXAM 2024 MID",
+    question: "What is the output of the following code?",
+    code: `public class Exam {
+    public static void main(String[] args) {
+        Count myCount = new Count();
+        int times = 0;
+        for (int i = 0; i < 100; i++)
+            increment(myCount, times);
+        System.out.println("myCount.count=" + myCount.count);
+        System.out.println("times = " + times);
+    }
+    public static void increment(Count c, int times) {
+        c.count++;
+        times++;
+    }
+}
+class Count {
+    int count;
+    Count(int c) {
+        count = c;
+    }
+    Count() {
+        count = 1;
+    }
+}`,
+    choices: [],
+    correctAnswerIndex: "myCount.count=101 times = 0" ,
+    explanation: "The Count object is passed by reference, so c.count++ modifies the actual object (starting at 1, incremented 100 times = 101). However, 'times' is a primitive passed by value, so changes inside increment() don't affect the original variable in main (remains 0)."
+},
+{
+    type: "7TH EXAM 2024 MID",
+    question: "What is the output of the following code?",
+    code: `public class TryMain {
+    public static void main(String[] args) {
+        A a = new A();
+        a.print();
+    }
+}
+class A {
+    String s;
+    A(String s) {
+        this.s = s;
+    }
+    void print() {
+        System.out.println(s);
+    }
+}`,
+    choices: [],
+    correctAnswerIndex: "Compilation error",
+    explanation: "Compilation error occurs because class A has a parameterized constructor A(String s), which means Java does not provide a default no-arg constructor. The call 'new A()' requires a no-arg constructor that doesn't exist."
+},
+{
+    type: "7TH EXAM 2024 MID",
+    question: "What is the output of the following code?",
+    code: `public class Test {
+    public static void main(String[] args) {
+        int n = 2;
+        xMethod(n);
+        System.out.println("n is " + n);
+    }
+    void xMethod(int n) {
+        n++;
+    }
+}`,
+    choices: [ ],
+    correctAnswerIndex: "Compilation error",
+    explanation: "Compilation error occurs because xMethod() is an instance method (non-static), but it's being called from the static main() method without creating an object of class Test. You cannot call instance methods directly from static context."
+},
+{
+    type: "7TH EXAM 2024 MID",
+    question: "What is the output of the following code?",
+    code: `class Vehicle {
+    String name;
+    int speed;
+    Vehicle(String name) { name = name; }
+    Vehicle(String name, int speed) {
+        this(name);
+        speed = speed;
+    }
+    void displayDetails() {
+        System.out.println("Vehicle name: " + name + ", Vehicle speed: " + speed);
+    }
+    public static void main(String[] args) {
+        Vehicle v1 = new Vehicle("Car");
+        v1.displayDetails();
+        Vehicle v2 = new Vehicle("Bike", 60);
+        v2.displayDetails();
+    }
+}`,
+    choices: [ ],
+    correctAnswerIndex: "Vehicle name: null, Vehicle speed: 0 Vehicle name: null, Vehicle speed: 0",
+    explanation: "Both constructors have a shadowing problem. In 'Vehicle(String name)', the assignment 'name = name' assigns the parameter to itself (not to this.name). Similarly, 'speed = speed' assigns the parameter to itself. Therefore, both instance variables remain at their default values: name=null, speed=0."
+},
+ // True/False Section (fixed - use 'choices' and 'correctAnswerIndex')
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "Local variables must be initialized before they can be used in a method.",
+    choices: ["True","False"],
+    correctAnswerIndex: 0,
+    explanation: "Local variables must be explicitly initialized before use."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "In Java, final variables can be reassigned once they are initialized.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "final variables cannot be reassigned after initialization."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "Variables declared inside a method are accessible outside that method.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "Method-local variables are not visible outside the method (scope limited)."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "Constructor overloading can be used to create constructors with different return types.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "Constructors do not have a return type; overloading varies parameters only."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "Static methods can be called without creating an instance of the class.",
+    choices: ["True","False"],
+    correctAnswerIndex: 0,
+    explanation: "Static methods belong to the class and can be invoked via ClassName.method()."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "A class member declared as private can be accessed directly from other classes within the same package.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "private members are accessible only within the declaring class."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "The protected access modifier allows access only within the class, but not from other classes in the same package.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "protected allows access to subclasses and classes within the same package."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "Static variables are tied to individual objects of a class, so each object has its own copy of static variables.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "Static variables are shared across all instances of the class."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "The 'this' keyword can be used to call another constructor from another class.",
+    choices: ["True","False"],
+    correctAnswerIndex: 1,
+    explanation: "'this(...)' calls another constructor in the same class; 'super(...)' calls superclass constructors."
+  },
+  {
+    type: "7th exam 2024 mid (True/False)",
+    question: "A static variable can be accessed by an instance of the class using the class name.",
+    choices: ["True","False"],
+    correctAnswerIndex: 0,
+    explanation: "Static variables are typically accessed via the class name, e.g., ClassName.staticVar."
+  },
+
+{
+    type: "Prev. exams (Final)",
+    question: "What is the output of the following program?",
+    code: `
+public class Query {
+    private static String someString = "hello";
+    private String name;
+
+    public Query(String newName) {
+        name = newName;
+    }
+
+    public static void main(String[] args) {
+        Query query = new Query("Gordon");
+        changeString(someString);
+        changeName(query);
+        System.out.println(someString + query.name);
+    }
+
+    public static void changeString(String str) {
+        str = "Howdy";
+    }
+
+    public static void changeName(Query q) {
+        q.name = "Lightfoot";
+    }
+}`,
+    choices: [
+        "HowdyLightfoot",
+        "helloLightfoot",
+        "HowdyGordon",
+        "helloGordon"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Java is pass-by-value. The 'changeString' method modifies only the local copy of 'str', not the original static variable. However, 'changeName' changes the 'name' field inside the same object reference, so the output is 'helloLightfoot'."
+},
+{
+    type: "Prev. exams (Final)",
+    question: "Defining a class so that the implementation of the data and methods of the class are not known to the programmers who use the class is called:",
+    choices: [
+        "Data Binding",
+        "Polymorphism",
+        "Encapsulation",
+        "Inheritance"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Encapsulation hides the internal implementation details of a class, exposing only what is necessary through public methods and properties."
+},
+
+{
+    type: "Prev. exams (Final)",
+    question: "Which of the following is the proper order of promotion?",
+    choices: [
+        "short -> byte -> long -> int -> float -> double",
+        "short -> byte -> int -> long -> float -> double",
+        "short -> byte -> int -> float -> double -> long",
+        "byte -> short -> int -> long -> float -> double"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The correct promotion order in Java is: byte → short → int → long → float → double."
+},
+
+{
+    type: "Prev. exams (Final)",
+    question: "A mutator method is a method that:",
+    choices: [
+        "Prints to the screen the value of a data member",
+        "Reads and returns the value of a data member",
+        "Constructs a class",
+        "Changes the value of a data member"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "A mutator method (or setter) changes the value of a data member."
+},
+
+{
+    type: "Prev. exams (Final)",
+    question: "Which of the following boolean expressions is always true?",
+    choices: [
+        "10 <= x && !(x >= 10)",
+        "y == x + y && x == x + y",
+        "y == x + y | x == x + y",
+        "10 <= x || !(x >= 10)"
+    ],
+    correctAnswerIndex: 3,
+    explanation: "The expression '10 <= x || !(x >= 10)' is always true because for any value of x, either '10 <= x' or '!(x >= 10)' will be true."
+},
+
+{
+    type: "Prev. exams (Final)",
+    question: "Which two of the following statements are true about constructors:\nI. A constructor has no return type and is therefore a void method.\nII. A constructor has the same name as the class.\nIII. A class can have more than one constructor.\nIV. Constructors are called like any other method.",
+    choices: [
+        "III and IV",
+        "I and II",
+        "II and III",
+        "I and IV"
+    ],
+    correctAnswerIndex: 2,
+    explanation: "Statements II and III are true — constructors have the same name as the class and can be overloaded (more than one constructor)."
+},
+
+{
+    type: "Prev. exams (Final)",
+    question: "The basic idea of ______ is that it allows the same program instruction to mean different things in different contexts.",
+    choices: [
+        "Object Oriented Programming",
+        "Polymorphism",
+        "Encapsulation",
+        "Inheritance"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "Polymorphism allows a single function or method to behave differently based on the object or data type it operates on."
+},
+{
+    type: "Prev. exams (Final)",
+    question: "What is the output of the following code?",
+    code: `
+public class Test {
+    public void print(Integer i) {
+        System.out.println("Integer");
+    }
+
+    public void print(int i) {
+        System.out.println("int");
+    }
+
+    public void print(long i) {
+        System.out.println("long");
+    }
+
+    public static void main(String args[]) {
+        Test test = new Test();
+        test.print(10);
+    }
+}`,
+    choices: [
+        "The program results in a compiler error (ambiguous overload).",
+        "int",
+        "long",
+        "Integer"
+    ],
+    correctAnswerIndex: 1,
+    explanation: "The literal 10 is an int value, so the compiler selects the method `print(int i)`. Thus, the output is `int`."
+}
+
+    
+];
+
+questions.unshift(...prevExamQuestions);
+
+        function createQuestionCard(q, index) {
+            const questionNumber = index + 1;
+            const codeHtml = q.code ? `<pre class="bg-slate-900 text-slate-100 p-3 rounded text-sm overflow-auto font-mono my-3"><code>${escapeHtml(q.code)}</code></pre>` : '';
+
+            return `
+                <!-- Question Card ${questionNumber} -->
+                <div class="question-card bg-white dark:bg-slate-800 shadow-xl dark:shadow-none rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl dark:hover:shadow-xl">
+                    
+                    <!-- Header using the requested color (#4F1C70) -->
+                    <div class="flex justify-between items-center p-4 sm:p-5 text-white rounded-t-xl" style="background-color: #4F1C70;">
+                        <span class="text-xl font-bold">Q${questionNumber}</span>
+                        <span class="text-lg font-medium tracking-wide py-1 px-3 rounded-full" style="background-color: rgba(255,255,255,0.08);">${q.type.toUpperCase()}</span>
+                    </div>
+
+                    <div class="p-4 sm:p-6">
+                        <!-- Question Text -->
+                        <p class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">${q.question}</p>
+
+                        <!-- Code block (if provided) -->
+                        ${codeHtml}
+
+                        <!-- Choices List -->
+                        <div class="space-y-3 mb-6" role="radiogroup" id="choices-q${index}">
+                            ${q.choices.map((choice, cIndex) => `
+                                <label for="q${index}-choice${cIndex}" 
+                                       class="flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors duration-150">
+                                    <input type="radio" 
+                                           id="q${index}-choice${cIndex}" 
+                                           name="question-${index}" 
+                                           value="${cIndex}" 
+                                           class="form-radio h-5 w-5 text-[#4F1C70] focus:ring-[#4F1C70] transition-colors">
+                                    <span class="ml-3 text-gray-700 dark:text-gray-200 text-base">${choice}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+
+                        <!-- Action Button & Answer Section -->
+                        <div class="flex justify-start">
+                            <button onclick="toggleAnswer(${index})"
+                                    class="show-answer-btn bg-indigo-500 hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-medium py-2 px-5 rounded-lg shadow-md transition-colors duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-400">
+                                Show Answer
+                            </button>
+                        </div>
+                        
+                        <!-- Answer Explanation (Hidden by default) -->
+                        <div id="answer-q${index}" class="answer-section mt-6 p-4 border-t-2 border-dashed border-gray-200 dark:border-gray-700 hidden bg-blue-50 dark:bg-slate-700 rounded-lg">
+                            <p class="font-bold text-lg text-blue-700 dark:text-blue-200 mb-2">Correct Answer:</p>
+                            <p id="correct-choice-q${index}" class="text-base font-semibold text-blue-900 dark:text-blue-100"></p>
+                            <p class="font-bold text-lg text-blue-700 dark:text-blue-200 mt-3 mb-1">Explanation:</p>
+                            <p class="text-gray-700 dark:text-gray-200">${q.explanation}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to render all questions to the DOM
+        function renderQuestions() {
+            const container = document.getElementById('question-list');
+            container.innerHTML = questions.map((q, index) => createQuestionCard(q, index)).join('');
+            // reset answered state for all questions and update score display
+            answeredState = Array(questions.length).fill(-1);
+            updateScoreDisplay();
+        }
+
+        function toggleAnswer(index) {
+            const answerDiv = document.getElementById(`answer-q${index}`);
+            const questionData = questions[index];
+            const correctChoiceText = questionData.choices[questionData.correctAnswerIndex];
+            const correctChoiceDisplay = document.getElementById(`correct-choice-q${index}`);
+            const btn = document.querySelector(`.question-card:nth-child(${index + 1}) .show-answer-btn`);
+
+            // Set the correct answer text
+            correctChoiceDisplay.textContent = correctChoiceText;
+            
+            // Toggle visibility
+            if (answerDiv.classList.contains('hidden')) {
+                // when revealing, evaluate current selection and update answeredState
+                const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                if (selected) {
+                    const selectedIndex = parseInt(selected.value, 10);
+                    answeredState[index] = (selectedIndex === questionData.correctAnswerIndex) ? 1 : 0;
+                } else {
+                    // no selection counts as incorrect (0)
+                    answeredState[index] = 0;
+                }
+                updateScoreDisplay();
+
+                answerDiv.classList.remove('hidden');
+                btn.textContent = 'Hide Answer';
+                btn.classList.remove('bg-indigo-500');
+                btn.classList.add('bg-red-500');
+            } else {
+                // hiding doesn't change answeredState, just toggle UI
+                answerDiv.classList.add('hidden');
+                btn.textContent = 'Show Answer';
+                btn.classList.remove('bg-red-500');
+                btn.classList.add('bg-indigo-500');
+            }
+        }
+
+        // Submit final answers: evaluate all, mark correct/incorrect, disable inputs, update score
+        function submitFinalAnswers() {
+            if (!confirm('Submit final answers? This will finalize your answers.')) return;
+
+            for (let i = 0; i < questions.length; i++) {
+                const q = questions[i];
+                const selected = document.querySelector(`input[name="question-${i}"]:checked`);
+                const labels = Array.from(document.querySelectorAll(`#choices-q${i} label`));
+                // clear previous markers
+                labels.forEach(l => {
+                    l.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50', 'dark:bg-green-900/30', 'dark:bg-red-900/30');
+                });
+
+                if (selected) {
+                    const selIndex = parseInt(selected.value, 10);
+                    answeredState[i] = (selIndex === q.correctAnswerIndex) ? 1 : 0;
+
+                    labels.forEach(l => {
+                        const input = l.querySelector('input');
+                        const idx = parseInt(input.value, 10);
+                        if (idx === q.correctAnswerIndex) {
+                            l.classList.add('border-green-500', 'bg-green-50', 'dark:bg-green-900/30');
+                        }
+                        if (idx === selIndex && selIndex !== q.correctAnswerIndex) {
+                            l.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-900/30');
+                        }
+                    });
+                } else {
+                    answeredState[i] = 0;
+                    // mark correct only
+                    labels.forEach(l => {
+                        const input = l.querySelector('input');
+                        const idx = parseInt(input.value, 10);
+                        if (idx === q.correctAnswerIndex) {
+                            l.classList.add('border-green-500', 'bg-green-50', 'dark:bg-green-900/30');
+                        }
+                    });
+                }
+            }
+
+            updateScoreDisplay();
+
+            // disable inputs and show-answer buttons
+            document.querySelectorAll('input[type="radio"]').forEach(el => el.disabled = true);
+            document.querySelectorAll('.show-answer-btn').forEach(b => b.disabled = true);
+
+            const btn = document.getElementById('submit-final-btn');
+            btn.textContent = 'Submitted';
+            btn.disabled = true;
+            document.getElementById('submission-message').textContent = 'Final answers submitted.';
+            // scroll to top so user sees score
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Reset answers to allow re-taking
+        function resetAnswers() {
+            if (!confirm('Reset all answers and start again?')) return;
+            document.querySelectorAll('input[type="radio"]').forEach(el => {
+                el.checked = false;
+                el.disabled = false;
+            });
+            document.querySelectorAll('.show-answer-btn').forEach(b => b.disabled = false);
+            document.querySelectorAll('.answer-section').forEach(div => div.classList.add('hidden'));
+            answeredState = Array(questions.length).fill(-1);
+            updateScoreDisplay();
+            // remove visual markers
+            document.querySelectorAll('#question-list label').forEach(l => {
+                l.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50', 'dark:bg-green-900/30', 'dark:bg-red-900/30');
+            });
+            const btn = document.getElementById('submit-final-btn');
+            btn.textContent = 'Submit Final Answers';
+            btn.disabled = false;
+            document.getElementById('submission-message').textContent = 'You can review answers then submit final.';
+            // scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Dark mode helpers
+        function enableDark() {
+            document.documentElement.classList.add('dark');
+            document.getElementById('dark-toggle').textContent = 'Light Mode';
+        }
+        function disableDark() {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('dark-toggle').textContent = 'Dark Mode';
+        }
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                disableDark();
+            } else {
+                enableDark();
+            }
+        }
+
+        // Initialize the app when the window loads
+        window.onload = function() {
+            loadGlobalVariables();
+            enableDark();
+            renderQuestions();
+        };
+
+    </script>
+
+</body>
+</html>
